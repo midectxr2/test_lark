@@ -8,6 +8,8 @@ start : statement+
 statement : print_stmt
             |assign_stmt
 print_stmt : "print" "(" expr ")"
+            |"print" "(" ESCAPED_STRING ")" -> print_str
+
 assign_stmt : NAME "=" expr
 
 ?expr : expr "+" term -> add
@@ -57,6 +59,12 @@ class Evaluator(Transformer):
         value = args[1]
         self.memory[name] = value
 
+    def print_str(self, args):
+        print(str(args[0])[1:-1])   # enlève les guillemets
+
+    def ESCAPED_STRING(self, token):
+        return str(token)
+    
     
     def number(self, args):
         return float(args[0])
@@ -93,11 +101,18 @@ print(3 + 4 * 2)
 print( 2 ** 3 ** 2)
 print(3 + -1)
 print(-(3 + -1))
+
+
 x = 10
 y = 3 + x
 print(y)
 print(x * y - 1)
+
+
+print("fin")
 """
+#lorsque l'on utilise une variable avant de la définir on a cette erreur: lark.exceptions.VisitError: Error trying to process rule "var": x
+
 parser = Lark(grammar, parser="lalr")
 tree = parser.parse(source)
 evaluator = Evaluator()
