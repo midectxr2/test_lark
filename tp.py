@@ -6,7 +6,10 @@ import math
 grammar = r"""
 start : statement+
 statement : print_stmt
+            |assign_stmt
 print_stmt : "print" "(" expr ")"
+assign_stmt : NAME "=" expr
+
 ?expr : expr "+" term -> add
         |expr "-" term -> sub
         | term
@@ -20,7 +23,12 @@ print_stmt : "print" "(" expr ")"
 
 
 ?atom : NUMBER -> number
+        | NAME -> var
         | "(" expr ")"
+
+
+
+NAME : /[a-zA-Z_][a-zA-Z0-9_]*/
 
 #STRING : "\"" /[^"]*/ "\""
 #COMMENT : /#[^\n]*/
@@ -37,6 +45,18 @@ print_stmt : "print" "(" expr ")"
 """
 
 class Evaluator(Transformer):
+    def __init__(self):
+        super().__init__()
+        self.memory = {}
+    
+    def var(self, args):
+        return self.memory[str(args[0])]
+    
+    def assign_stmt(self, args):
+        name = str(args[0])
+        value = args[1]
+        self.memory[name] = value
+
     
     def number(self, args):
         return float(args[0])
@@ -62,7 +82,7 @@ class Evaluator(Transformer):
 
 
 
-parser = Lark(grammar, parser="lalr")
+
 
 
 
@@ -73,8 +93,13 @@ print(3 + 4 * 2)
 print( 2 ** 3 ** 2)
 print(3 + -1)
 print(-(3 + -1))
+x = 10
+y = 3 + x
+print(y)
+print(x * y - 1)
 """
-evaluator = Evaluator()
+parser = Lark(grammar, parser="lalr")
 tree = parser.parse(source)
+evaluator = Evaluator()
 evaluator.transform(tree)
 
